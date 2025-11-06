@@ -1,0 +1,54 @@
+public class Parcial{
+	private Grafo turismo;
+	private int imperdible;
+	private ListaGenerica<String> caminoFinal;
+//para mi tendria que pasar Grafo por parametro, sino si haces asi, tenes que hacer como en la practica, de construir la clase parcial pasandole el Grafo con un constructor
+
+private ListaGenerica<String> resolver(){//este tendria que ser publico sino no lo podes instaciar desde otra clase
+	ListaGenerica<Vertice<String>> vertices = this.turismo.getVertices();// raro pero creo que funciona 
+	boolean seguir = true;// raro,ah lo usa despues para buscar
+	ListaGenerica<String> camino = new ListaGenerica<String();// genero un posible camino
+	caminos = new ListaGenerica<ListaGenerica<String>>();//lista de listas? falta poner el tipo a la izquieda tambien
+	caminoFinal = new ListaGenerica<String>();//falta poner el tipo a la izquieda tambien
+	Vertice<String> vIni = null;
+	Vertice<String vFin = null;
+	this.imperdible = -1
+	int contador = 0;
+	while(!vertices.fin() && seguir){// mas ez usando el search(), pero funca creo, aunque si no encuentra me parece que no, ademas si encuentra uno y el otro no, va a seguir preguntando si lo encontre
+		Vertice<String> v = vertices.proximo();
+		if(v.getDato().equals("Cedar Creek"))
+			vIni = v;
+		if(v.getDato().equals("Joshua"))
+			vFin= v;
+		if(vIni != null && vFin != null)
+			seguir = false;
+	}
+	dfs(vIni,vFin,camino,contador);// no pasa caminoS, entonces no lo usa nunca
+	return caminoFinal;
+}
+
+
+private void dfs(Vertice<String entrada, Vertice<String> salida, ListaGenerica<String> camino, int total){
+	camino.agregarFinal(entrada);
+	if(entrada.equals(salida)){
+		if(imperdible<total){
+			caminoFinal = camino.clonar();
+		}
+		else{
+			if(imperdible == total){
+				if(caminoFinal.tamanio() > camino.tamanio())
+					caminoFinal = camino.tamanio();// Esto esta mal, estas igualando una lista a un entero
+	
+		}			
+		else{// esto esta raro, corresponde a un if muy interno
+			ListaGenerica<Arista<String>> adyacentes = entrada.getAdyacentes();
+			for(int j= 0; j<adyacentes.tamanio(), j++){
+				Arista<String> a = adyacentes.proximo();
+				if(!camino.incluye(a.getVerticeDestino()){// aca no entiendo lo que hace, pero porque tampoco se lo de .proximo() yo uso el for each
+					dfs(a.getVerticeDestino, salida, camino, total + a.getPeso());
+			}
+	camino.EliminarEn(camino.tamanio() -1 );
+}
+
+// no suma ni resta en ningun momento los imperdibles
+// no pregunta si un vertice ya fue visitado, osea que puede haber un ciclo perfectamente

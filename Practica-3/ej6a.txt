@@ -1,0 +1,102 @@
+EOI EQU 20H
+IMR EQU 21H
+INT0 EQU 24H
+INT1 EQU 25H
+IDTIMER EQU 10
+IDF10 EQU 11
+CONT EQU 10H
+COMP EQU 11H
+
+ORG 1000H
+  string db "Ingrese un numero entre 0 y 9"
+  finstring db ?
+  flag db 0
+  flag2 db 0
+  num db ?
+
+ORG 2000H
+  ;poner las direcciones en el vector de int
+  MOV BX,40;10*4
+  MOV AX,CONTEO
+  MOV [BX],AX
+
+  MOV BX,44;11*4
+  MOV AX,PRESIONO
+  MOV [BX],AX
+  CALL IMPSTRING
+  CALL LEONUM
+  MOV BX,OFFSET NUM
+  MOV AL,1
+  PUSH BX
+  PUSH AX
+  CLI
+    ;habilito interrupciones del F10
+    MOV AL,11111110B
+    OUT IMR,AL
+    ;mando las ID's
+    MOV AL,IDF10
+    OUT INT0,AL
+    MOV AL,IDTIMER
+    OUT INT1,AL
+    ;configuro el timer
+    MOV AL,1
+    OUT COMP, AL
+    MOV AL,0
+    OUT CONT,AL   
+  STI
+  POP AX
+  POP BX
+
+  loop:CMP flag2,1
+  JNZ loop
+
+  INT 0
+
+ORG 3000H
+  IMPSTRING:PUSH BX
+  PUSH AX
+  MOV BX,OFFSET string
+  MOV AL,OFFSET finstring- OFFSET string
+  INT 7
+  POP AX
+  POP BX
+  RET
+  
+  LEONUM:PUSH BX
+  MOV BX,OFFSET num
+  INT 6
+  POP BX
+  RET
+  
+  CONTEO:
+  PUSH AX
+  INT 7
+  DEC BYTE PTR [BX]
+  CMP BYTE PTR [BX],30H
+  JNZ sigo
+  mov flag2,1
+  MOV AL,11111111B;DESHABILITO TODO
+  OUT IMR,AL
+  MOV AL,1
+  INT 7
+  sigo:
+  MOV AL,0
+  OUT CONT,AL
+  MOV AL,20H
+  OUT EOI,AL
+  POP AX
+  IRET
+
+  PRESIONO:
+  PUSH AX
+  MOV AL,11111101B;habilito el timer y deshabilito el f10
+  OUT IMR,AL
+  MOV AL,0
+  OUT CONT,AL
+  MOV AL,20H
+  OUT EOI,AL
+  
+  POP AX
+  IRET
+
+END

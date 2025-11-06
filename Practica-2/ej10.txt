@@ -1,0 +1,27 @@
+HAND_DATO EQU 40H
+HAND_ESTADO EQU 41H
+
+ORG 1000H
+  string db "INGENIERIA E INFORMATICA"
+  finstring db ?
+
+ORG 2000H
+  ;configuro la handshake para el pooling
+  IN AL,HAND_ESTADO;tomo estado actual
+  AND AL,01111111b
+  OUT HAND_ESTADO ,AL;Estado = 0XXX XXXX
+
+  ;recorro el string y envio caracter a caracter a la impresora
+
+  MOV BX,OFFSET string;para recorrer el string
+  POLL:
+  IN AL,HAND_ESTADO;tomo el estado actual
+  AND AL,1;chequeo el primer bit
+  JNZ POLL;mientras sea 1 sigo en el loop
+  MOV AL,[BX] ;tomo el caracter 
+  OUT HAND_DATO,AL;lo envio al registro de datos
+  INC BX;avanzo en el string
+  CMP BX,OFFSET finstring;sino llegue al fin sigo
+  JNZ POLL
+INT 0
+END

@@ -1,0 +1,43 @@
+ORG 1000H
+  A db 5
+  B db 3
+  RES db ?
+
+ORG 3000H
+  MUL:
+  PUSH AX
+  PUSH BX ;Reutilizacion
+  PUSH CX
+  
+  MOV BX,SP
+  ADD BX,8; desplazo 2x4, 1 del sp y 3 de los reutilizables
+  MOV CX,BX;guardo la direccion de la pila
+  MOV BX,[BX];pongo en bx lo contenido en la direccion de la pila(direccion de b)
+  MOV AL,[BX];pongo en al el valor contenida en la direccion(b)
+  MOV BX,CX;recupero la direccion de la pila
+  ADD BX,2
+  MOV CX,BX; idem de la primera vez
+  MOV BX,[BX]
+  MOV AH,[BX];pongo en ah el valor contenida en la direccion(a)
+  MOV BX,CX
+  BUCLE:ADD DH,AH
+  DEC AL
+  JNZ BUCLE
+  
+  POP CX
+  POP BX; Reutlilizacion
+  POP AX
+  RET
+  
+ORG 2000H
+
+  MOV AX, offset A
+  PUSH AX
+  MOV AX,OFFSET B
+  PUSH AX
+  MOV DH,0
+  CALL MUL
+  MOV RES,DH
+
+HLT
+END

@@ -1,0 +1,52 @@
+EOI EQU 20H
+IMR EQU 21H
+INT2 EQU 26H
+IDHS EQU 12
+HSDATO EQU 40H
+HSESTADO EQU 41H
+
+ORG 1000H
+  string db "UNIVERSIDAD NACIONAL DE LA PLATA"
+  finstring db ?
+  
+ORG 2000H
+  ;pongo en el vector de int la direccion de la subrutina de interrupcion
+  MOV BX,48;12*4
+  MOV AX,IMPRIMIR
+  MOV [BX],AX
+  CLI
+    ;habilito interrupciones por HS en la PIC
+    MOV AL,11111011B
+    OUT IMR,AL
+    ;envio la ID
+    MOV AL,IDHS
+    OUT INT2,AL
+    ;configuro el HS
+    IN AL,HSESTADO
+    OR AL,10000000B
+    OUT HSESTADO,AL
+
+    MOV BX,OFFSET string
+    MOV CL,OFFSET finstring-OFFSET string
+  STI
+ 
+  loop:CMP CL,0
+  JNZ loop
+  INT 0
+
+ORG 3000H
+  IMPRIMIR:
+    MOV AL,[BX]
+    OUT HSDATO,AL
+    INC BX
+    DEC CL
+    JNZ VOLVER
+    MOV AL,0FFH
+    OUT IMR,AL
+    VOLVER:
+    MOV AL,20H
+    OUT EOI,AL
+  IRET
+
+
+END

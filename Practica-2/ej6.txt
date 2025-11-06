@@ -1,0 +1,147 @@
+ORG 1000H
+  string1 db "Ingresar un dígito del 0 al 9"
+  finstring1 db ?
+  string2 db "Carácter inválido: solo dígitos del 0 al 9"
+  finstring2 db ?
+  string3 db "El maximo en el vector es el "
+  finstring3 db ?
+  char db ?
+  max db ?
+  vector db ?
+ORG 3000H
+  imprimir_string1:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string1
+    MOV AL, offset finstring1 - offset string1
+    INT 7
+    POP AX
+    POP BX
+  RET
+  
+  imprimir_string2:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string2
+    MOV AL, offset finstring2 - offset string2
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+  imprimir_string3:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string3
+    MOV AL, offset finstring3 - offset string3
+    INT 7
+    POP AX
+    POP BX
+  RET
+  
+  
+  es_digito:
+    ;recibo en ch el caracter
+    ;devuelvo en cl si es o no
+    CMP CH,0;compruebo que sea >= 0
+    JS false;no lo es devuelvo false
+    MOV CL,9
+    CMP CL,CH;compruebo que sea <= 9
+    JS false;no lo es devuelvo false
+    MOV CL,1;devuelvo true
+    JMP fin_es_digito;salto fin
+    false: MOV CL,0;devuelvo false
+    fin_es_digito:
+  RET ;fin
+
+  leer_digito:
+    ;devuelvo en ch el digito
+    PUSH BX
+    PUSH AX
+    CALL imprimir_string1
+    MOV BX,offset char
+    MOV al,1
+    bucleleer:
+      INT 6
+      SUB BYTE PTR[BX],30H;lo llevo a su forma de numero y no de char
+      MOV CH,[BX]
+      CALL es_digito
+      CMP CL,1
+      JZ finleer_digito
+      CALL imprimir_string2
+      JMP bucleleer
+    finleer_digito:
+    MOV CH,[BX]
+    POP AX
+    POP BX
+  RET
+
+  leer_vector:
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    ;recibo en bx la direccion del vector
+    ;recibo en ah N
+    bucle_leer_vector: 
+      CMP AH,0
+      JZ fin_leer_vector
+      CALL leer_digito;en ch lo devuelvo
+      MOV [BX],CH;lo guardo en el vector
+      INC BX;avanzo en el vector
+      DEC AH;decremento el contador
+      JMP bucle_leer_vector
+      fin_leer_vector:
+      POP CX
+      POP BX
+      POP AX
+  RET
+
+  max_num:
+    CMP DL,DH;comparo A con B
+    JNS fin_max_num;si hay signo B es mayor, sino A>=B
+    MOV DL,DH
+    fin_max_num:
+  RET
+
+  max_vector:
+    ;recibo en BX el vector
+    ;recibo en AH el tamaño del vector
+    PUSH BX
+    PUSH AX
+    CMP AH,2
+    ;JS fin_unico
+    MOV DL,[BX]
+    INC BX
+    MOV AL,2
+    MOV DH,[BX]
+    CALL max_num;recupero el maximo en dl
+    bucle_max_vector:;bucle
+      CMP AL,AH
+      JZ fin_max_vector
+      INC BX
+      MOV DH,[BX]
+      CALL max_num
+      INC AL
+      JMP bucle_max_vector
+    fin_unico:
+      MOV DL,[BX]  
+    fin_max_vector:
+      POP AX
+      POP BX
+  RET  
+ORG 2000H
+  MOV BX,OFFSET vector
+  MOV AH,5
+  CALL leer_vector
+  CALL max_vector
+  MOV BX,OFFSET max
+  MOV [BX],DL
+  ADD BYTE PTR[BX],30H
+  CALL imprimir_string3
+  MOV AL,1
+  INT 7
+
+INT 0 
+END
+
+

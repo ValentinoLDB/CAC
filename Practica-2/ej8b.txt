@@ -1,0 +1,41 @@
+ORG 1000H
+  string1 db "Llave prendida"
+  finstring1 db ?
+  string2 db "Llave apagada"
+  finstring2 db ?
+
+ORG 3000H
+
+    imprimir_string1:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string1
+    MOV AL, offset finstring1 - offset string1
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+  imprimir_string2:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string2
+    MOV AL, offset finstring2 - offset string2
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+ORG 2000H
+  MOV AL,11111111B
+  OUT 32H,AL
+  IN AL,30H
+  MOV AH,01111111b
+  CMP AH,AL
+  JS sies
+  CALL imprimir_string2
+  JMP fin
+  sies:
+  CALL imprimir_string1
+  fin:INT 0
+END

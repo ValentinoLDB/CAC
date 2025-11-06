@@ -1,0 +1,57 @@
+ORG 1000H
+  string db " Elefantes se balanceaban..."
+  finstring db ?
+  string2 db " Introduzca un numero entre 0 y 9"
+  finstring2 db ?
+  x db ?
+  enter db 10
+
+ORG 3000H
+  ELEFANTES:;recibo en cx el valor de la direccion de x(0,9)
+    PUSH CX;guardo las variables para reutilizacion
+    PUSH BX
+    PUSH AX
+    BUCLE:MOV BX,CX
+    CMP BYTE PTR[BX],'9'
+    JZ ultima
+    MOV AL,1
+    INT 7
+    INC BYTE PTR[BX]
+    MOV BX,offset string;imprimo elefantes blabla
+    MOV AL,offset finstring - offset string
+    INT 7
+    MOV BX, OFFSET enter
+    MOV AL,1
+    INT 7
+    
+    
+    JMP BUCLE
+    
+    ultima:
+    MOV AL,1
+    INT 7
+    MOV BX,offset string;imprimo elefantes blabla
+    MOV AL,offset finstring - offset string
+    INT 7
+    POP AX
+    POP BX
+    POP CX;recupero cx
+    RET ;fin
+
+ORG 2000H
+  MOV BX, offset string2
+  MOV AL, offset finstring2 - offset string2
+  int 7
+  MOV BX, offset x
+  int 6
+  MOV CX, BX
+  MOV BX, OFFSET enter
+  MOV AL,1
+  INT 7
+  
+  call ELEFANTES
+  
+  
+  
+  INT 0
+END

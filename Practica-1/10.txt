@@ -1,0 +1,40 @@
+ORG 1000H
+  NUM1 DW 0ABCDH
+  NUM2 DW 0000DH
+
+ORG 3000H
+  SWAP:
+  PUSH AX
+  PUSH BX
+  PUSH CX
+  PUSH DX;  reutilizacion
+  MOV BX,SP;  pongo en bx el sp
+  ADD BX,10;  desplazo bx a donde esten las direcciones
+  MOV DX,BX;  guardo el valor de bx (#)
+  MOV BX,[BX];  pongo en bx, la direccion contenida en la pila
+  MOV CX,[BX];  pongo en cx, el valor contenido en la direccion 2
+  MOV BX,DX;  pongo en bx el valor guardado de bx
+  ADD BX,2;  avanzo en la pila
+  MOV BX,[BX];  pongo en bx, la direccion contenida en la pila
+  MOV AX,[BX];  pongo en ax, el valor contenido en la direccion 1
+  MOV[BX],CX;  pongo en [bx](1) 2
+  MOV BX,DX;  pongo en bx (#)
+  MOV BX,[BX];  pongo en bx (2)
+  MOV[BX],AX;  pongo en [bx](2) 1
+  POP DX
+  POP CX
+  POP BX
+  POP AX;reutilizacion
+  RET
+
+
+ORG 2000H
+  MOV BX,OFFSET NUM1
+  PUSH BX
+  MOV BX,OFFSET NUM2
+  PUSH BX
+  CALL SWAP
+  POP BX
+  POP BX
+HLT
+END

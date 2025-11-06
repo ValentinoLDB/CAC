@@ -1,0 +1,124 @@
+ORG 1000H
+  string1 db "Acceso permitido"
+  finstring1 db ?
+  string2 db "Acceso denegado"
+  finstring2 db ?
+  string3 db "Acceso BLOQUEADO"
+  finstring3 db ?
+  password db "1234"
+  try db ?
+  
+ORG 3000H
+  imprimir_string1:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string1
+    MOV AL, offset finstring1 - offset string1
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+  imprimir_string2:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string2
+    MOV AL, offset finstring2 - offset string2
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+  imprimir_string3:
+    PUSH BX
+    PUSH AX
+    MOV BX,offset string3
+    MOV AL, offset finstring3 - offset string3
+    INT 7
+    POP AX
+    POP BX
+  RET
+
+  ingresar_password:
+    ;paso en bx la direccion de try
+    PUSH AX
+    PUSH BX
+    MOV AH,4
+    bucle_ingresar:
+      CMP AH,0
+      JZ fin_ingresar
+      INT 6;leo caracter
+      INC BX;aumento bx
+      DEC AH;decremento caracteres faltantes
+      JMP bucle_ingresar
+    fin_ingresar:
+    POP BX
+    POP AX
+  RET;vuelvo
+
+  comprobar_password:
+    ;devuelvo 1 si es
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    
+    MOV DL,offset try- offset password;guardo la diferencia de posiciones
+    MOV DH,0
+    MOV CH,4
+    bucle_comprobar:
+      CMP CH,0
+      JZ finsies
+      
+      MOV AH,[BX];guardo ah el valor de pass
+      PUSH BX
+      ADD BX,DX
+      MOV AL,[BX];guardo en al el valor de try
+      POP BX 
+      CMP AH,AL;son distintos, finalizo
+      JNZ finnoes
+      
+      INC BX
+      DEC CH
+      JMP bucle_comprobar
+    finsies:
+      MOV DL,1
+      JMP fin_comprobar
+    finnoes:
+      MOV DL,0
+      JMP fin_comprobar
+      
+    fin_comprobar:
+      POP CX
+      POP BX
+      POP AX
+  RET  
+    
+    
+
+ORG 2000H
+  MOV AH,5
+  bucle:
+  CMP AH,0
+  JZ finERROR
+  MOV BX,OFFSET try
+  CALL ingresar_password;ingresar contraseña
+  MOV BX,OFFSET password
+  CALL comprobar_password;comprobarla
+  CMP DL,1;imprimir resultado
+  JZ finACCESO
+  DEC AH
+  CALL imprimir_string2
+  JMP bucle
+
+  finACCESO:
+  CALL imprimir_string1
+  JMP fin
+
+  finERROR:
+  CALL imprimir_string3
+
+  fin:
+  RET
+  
+INT 0
+END

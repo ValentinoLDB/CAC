@@ -1,0 +1,86 @@
+PA EQU 30H
+PB EQU 31H
+CA EQU 32H
+CB EQU 33H
+EOI EQU 20H
+IMR EQU 21H
+INT0 EQU 24H
+IDF10 EQU 13
+
+ORG 1000H
+  TOCO_F10 DB ?
+  string db ?
+
+ORG 3000H
+
+  leercaracter:
+  PUSH BX
+  INT 6
+  INC DX
+  POP BX
+  RET
+
+  DETENER: MOV TOCO_F10,1  
+    MOV AL,20H
+    OUT EOI,AL
+    IRET
+  
+
+ORG 2000H
+  MOV DX,0
+  ;PONER EN EL VECT DE INT LA DIR DE LA SUBRUTINA DE F10
+  MOV BX,52;13*4
+  MOV AX,DETENER
+  MOV [BX],AX
+
+  CLI
+    MOV AL,11111110B
+    OUT IMR,AL
+
+    ;MANDAR LOS IDS
+    MOV AL,IDF10
+    OUT INT0,AL
+
+  STI
+  
+  MOV TOCO_F10,0
+  MOV AL,11111101b;strobe de salida, busy de entrada
+  OUT CA,AL
+
+  MOV AL,0;todos de salida
+  OUT CB,AL
+  
+  MOV BX,offset string
+  MOV CX,5
+  ADD CX,BX
+  PUSH BX
+  LAZO: 
+    call leercaracter
+    INC BX
+    CMP TOCO_F10,1
+    JNZ LAZO
+    POP BX
+    ADD DX,BX
+    POLL:
+    IN AL,PA
+    AND AL,1
+    JNZ POLL
+    
+    MOV AL,[BX]
+    OUT PB,AL
+
+    ;mando strobe en 1
+    IN AL,PA
+    OR AL,2;0000 0010
+    OUT PA,AL
+
+   ;mando strobe en 0
+    IN AL,PA
+    AND AL,11111101b;1111 1101
+    OUT PA,AL
+    INC BX
+    CMP BX,DX
+    JNZ POLL
+
+INT 0
+END

@@ -1,0 +1,17 @@
+ORG 1000H
+  A db 5
+  B db 3
+  RES db ?
+
+ORG 2000H
+
+  MOV AH, A
+  MOV AL,B
+  MOV DH,0
+  BUCLE:ADD DH,AH
+  DEC AL
+  JNZ BUCLE
+  MOV RES,DH
+
+HLT
+END

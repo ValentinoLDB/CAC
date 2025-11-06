@@ -1,0 +1,50 @@
+;siguiente programa, que envía a una subrutina 3 valores A, B y C a través de la pila por referencia, calcula AL+AH-CL.
+;enviar los parámetros A, B y C a través de la pila pero ahora por referencia.
+;devolver dl(el resultado por registro y valor)
+org 1000h 
+A db 8
+B	db 5
+C	db 4 
+D db ?
+
+
+org 3000h 
+CALC:push dx;como devuelvo por dl y dx lo voy a usar, entonces lo salvo hasta tener que devolver
+  mov BX,SP
+  ADD BX, 4
+  mov DX,BX;Salvo la direccion en la pila
+  mov BX,[BX];Pongo en bx la direccion mandada por pila
+  mov AL,[BX];Pongo el valor obtenido en la direccion de bx
+  mov BX,DX;Recupero la direccion en la pila
+  ADD BX,2
+  mov DX,BX;Salvo la direccion en la pila
+  mov BX,[BX];Pongo en bx la direccion mandada por pila
+  mov AH,[BX];Pongo el valor obtenido en la direccion de bx
+  mov BX,DX;Recupero la direccion en la pila
+  ADD BX,2
+  mov DX,BX;Salvo la direccion en la pila
+  mov BX,[BX];Pongo en bx la direccion mandada por pila
+  mov CL,[BX];Pongo el valor obtenido en la direccion de bx
+  mov BX,DX;Recupero la direccion en la pila
+  pop dx;ya no uso mas dx por salvar direcciones de pila
+  ADD DL, AL
+  ADD DL,AH
+  SUB DL, CL
+RET
+
+org 2000h   
+  mov AX,offset C 
+  push AX
+  mov AX,offset B
+  push AX
+  mov AX,offset A
+  push AX
+  MOV DL,0
+  call CALC 
+  mov D, DL
+  pop AX
+  pop AX
+  pop AX
+  
+  hlt 
+  end

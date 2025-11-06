@@ -1,0 +1,62 @@
+EOI EQU 20H
+IMR EQU 21H
+INT1 EQU 25H
+IDTIMER EQU 10
+CONT EQU 10H
+COMP EQU 11H
+
+
+ORG 1000H
+  string db "Vamos las interrupciones!"
+  finstring db ?
+
+ORG 2000H
+  MOV DL,0
+  ;pongo en el vector de int la direccion de la interrupcion
+  MOV BX,40;10*4
+  MOV AX,IMPRIMIR_TIMER
+  MOV [BX],AX
+  CLI
+    ;habilito interrupciones por timer
+    MOV AL,11111101B
+    OUT IMR,AL
+    ;mando ID
+    MOV AL,IDTIMER
+    OUT INT1,AL
+    ;configuro el timer
+    MOV AL,2
+    OUT COMP,AL
+    MOV AL,0
+    OUT CONT,AL
+  STI
+
+  loop:CMP DL,5;2segs*5=10segs
+  JNZ loop
+  INT 0
+
+ORG 3000H
+  
+  IMPRIMIR_TIMER:
+    ;salvo datos
+    PUSH BX
+    PUSH AX
+    ;imprimo
+    MOV BX,OFFSET string
+    MOV AL,OFFSET finstring- OFFSET string
+    INT 7
+    ;reinicio el timer
+    MOV AL,0
+    OUT CONT,AL
+    ;incremento dl
+    INC DL
+    ;aviso al pic que termine la interrupcion
+    MOV AL,20H
+    OUT EOI,AL
+    ;recupero datos
+    POP AX
+    POP BX
+    IRET
+
+
+
+END

@@ -1,0 +1,72 @@
+EOI EQU 20H
+IMR EQU 21H
+INT0 EQU 24H
+INT1 EQU 25H
+IDF10 EQU 10
+IDTIMER EQU 11
+CONT EQU 10H
+COMP EQU 11H
+ORG 1000H
+  PAUSA DB 0H
+  NUM DB '9'
+  
+ORG 2000H
+;asigno al vector de int las direcciones
+  MOV BX,40;10*4
+  MOV AX,TOCOF10
+  MOV [BX],AX
+  MOV BX,44;11*4
+  MOV AX,REGRESIVA
+  MOV [BX],AX
+  CLI
+    ;habilito las interrupciones por F10 Y TIMER
+    MOV AL,11111100B
+    OUT IMR,AL
+    ;mando las ID's
+    MOV AL,IDF10
+    OUT INT0,AL
+    MOV AL,IDTIMER
+    OUT INT1,AL
+    ;configuro el timer
+    MOV AL,1
+    OUT COMP,AL
+    MOV AL,0
+    OUT CONT,AL
+  STI
+  
+  loop:JMP loop
+
+  int 0
+
+ORG 3000H
+  REGRESIVA:push ax
+  CMP PAUSA,0FFH
+  JZ sigo
+  MOV BX,OFFSET NUM
+  MOV AL,1
+  INT 7
+  DEC BYTE PTR[BX]
+  CMP BYTE PTR[BX],30H
+  JNZ sigo
+  INT 7
+  MOV BYTE PTR [BX],'9'
+  MOV PAUSA,0FFH
+  sigo:
+  MOV AL,0
+  OUT CONT,AL
+  MOV AL,20H
+  OUT EOI,AL
+  pop ax
+  IRET
+
+  TOCOF10:
+  NOT PAUSA
+  MOV AL,0
+  OUT CONT,AL
+  MOV AL,20H
+  OUT EOI,AL
+  IRET
+
+
+
+END

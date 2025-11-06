@@ -1,0 +1,22 @@
+ORG 1000H
+  A db 5
+  B db 3
+  RES db ?
+
+ORG 3000H
+  MUL:
+  ADD DH,AH
+  DEC AL
+  JNZ MUL
+  RET
+  
+ORG 2000H
+
+  MOV AH, A
+  MOV AL,B
+  MOV DH,0
+  CALL MUL
+  MOV RES,DH
+
+HLT
+END

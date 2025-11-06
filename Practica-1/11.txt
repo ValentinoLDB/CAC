@@ -1,0 +1,100 @@
+ORG 1000H
+  A DW 05
+  B DW 03
+  RES DW ?
+ORG 3000H
+
+
+  DIV:PUSH AX
+  PUSH BX
+  PUSH CX
+  PUSH DX;reutilizacion
+  MOV BX,SP
+  MOV DX,0;contador
+  ADD BX,10;desplazo hasta los valores
+  MOV CX,[BX];pongo en cx el divisor 
+  ADD BX,2
+  MOV AX,[BX];pongo en ax el dividendo
+  PUSH BX;me guardo la dir de pila
+  CMP AX,0;QUE EL DIVIDENDO SEA 0
+  JZ FINDIV;devuelvo 0
+  CMP CX,0;divisor 0, voy a hacer que devuelva 0
+  JZ FINDIV;devuelvo 0
+  CMP AX,CX;dividendo menor a divisor
+  JS FINDIV;devuelvo 0
+  MOV BX,CX;me guardo el valor incial de cx
+  LAZODIV:INC DX;arranco en 1 y voy aumentando
+  CMP AX,CX;
+  JZ FINDIV;si es cero se termino
+  ADD CX,BX;multiplico cx
+  CMP AX,CX
+  JS FINDIV;si da con signo se termino
+  JMP LAZODIV
+  FINDIV:POP BX;recupero dir de pila
+  ADD BX,2
+  MOV [BX],DX
+  POP DX;reutilizacion
+  POP CX
+  POP BX
+  POP AX
+  RET
+
+  MUL:;modificado para DW
+  PUSH AX
+  PUSH BX ;Reutilizacion
+  PUSH CX
+  
+  MOV BX,SP
+  ADD BX,8; desplazo 2x4, 1 del sp y 3 de los reutilizables
+  MOV AX,[BX];pongo en AL B
+  ADD BX,2
+  MOV CX,[BX];pongo en AH A
+  MOV DX,0;añadido para el programa
+  BUCLE:ADD DX,AX
+  DEC CX
+  JNZ BUCLE
+  
+  POP CX
+  POP BX; Reutlilizacion
+  POP AX
+  RET
+
+  RESTO:
+  PUSH AX
+  PUSH BX
+  PUSH CX
+  PUSH DX;reutilizacion
+  
+  PUSH DX;el registro por referencia
+  PUSH DX;aqui volvera el resultado de div
+  PUSH AX
+  PUSH CX
+  CALL DIV
+  POP CX
+  POP AX
+  POP DX;A DIV B=C;C ESTA EN DX
+  CMP DX,0
+  JZ RESTA
+  PUSH DX
+  PUSH CX
+  CALL MUL
+  POP BX
+  POP CX;C MUL B=D
+  RESTA:SUB AX,DX;A-D
+  POP BX;recupero el reg por referencia
+  MOV [BX],AX;asigno el resultado en memoria
+
+  POP DX;REUTILIZACION
+  POP CX
+  POP BX
+  POP AX
+  RET
+
+ORG 2000H
+  MOV AX,A
+  MOV CX,B
+  MOV DX,OFFSET RES
+  CALL RESTO
+
+  HLT
+END

@@ -1,0 +1,21 @@
+.data
+	;genero tabla de diez enteros
+	;num X
+	;cant
+	;inicio de vector de ceros y unos (RES)
+.code
+	;obtengo direccion de Vector
+	;Obtengo direccion de Res
+	;X
+	;inicializo desplazamientos, será el mismo
+	;cant de elementos en el vector
+	;loop
+	;Comparo V[i] con x
+	;si es diferente sigo
+		;si era sumo a cant y pongo la pos de res 1
+	;sigo
+		;aumento el desplazamiento
+		;disminuyo restantes
+		;si no es cero loop
+	;cargo en cant la cantidad de iguales
+halt

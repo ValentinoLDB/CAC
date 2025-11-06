@@ -1,0 +1,140 @@
+ORG 1000H
+  
+  CADENA DB "abcd",0
+  CADENA2 DB "aBcDzE1#!",0;le añadi z para estar seguro
+  CADENA3 DB "contar1#!",0
+  CADENA4 DB "abbcde",0
+  CADENA5 DB "Hola buen día",0
+  VOC DB "AaEeIiOoUu"
+  FINVOC DB ?
+ORG 3000H
+  
+  LONGITUD:
+  PUSH BX ;  Reutilizacion
+  LAZOLONGITUD:
+  CMP BYTE PTR [BX],00H
+  JZ FINLONGITUD;  si es 0 llegue al final
+  INC DL;  incremento el contador
+  INC BX;  me desplazo en la cadena
+  JMP LAZOLONGITUD
+  FINLONGITUD:
+  POP BX;  reutilizacion
+  RET
+
+  CONTAR_MIN:
+  PUSH BX
+  JMP INICIO
+  LAZOCONTAR_MIN:
+  INC BX
+  INICIO:
+  CMP BYTE PTR [BX],00H
+  JZ FINCONTAR_MIN;si es 0 es porque termino la cadena
+  CMP BYTE PTR [BX],'a'
+  JS LAZOCONTAR_MIN;si hay signo es porque el caracter es menor a a
+  CMP BYTE PTR [BX],'z'
+  JO LAZOCONTAR_MIN;si hay overflow es porque el caracter es mayor a z
+  INC DH
+  JMP LAZOCONTAR_MIN
+  FINCONTAR_MIN:
+  POP BX
+  RET
+  
+  ES_VOCAL:PUSH BX;recibo en AL el parametro
+  PUSH CX
+  MOV BX,OFFSET VOC
+  MOV CL,OFFSET FINVOC - OFFSET VOC
+  LAZO:CMP [BX],AL
+  JZ finsies
+  DEC CL
+  INC BX
+  cmp CL,0
+  JNZ LAZO
+  JMP finnoes
+  finsies:
+  mov DX,0FFH
+  JMP FINES_VOCAL
+  finnoes:
+  mov DX,00H
+  FINES_VOCAL:
+  POP CX
+  POP BX
+  RET
+
+  VOCALES:PUSH BX;resguardo
+  LAZOVOCALES:
+  CMP BYTE PTR [BX],0
+  JZ FINVOCALES;es 0 llegue al final de la cadena
+  MOV AL,[BX];le asigno el caracter a AL
+  CALL ES_VOCAL
+  CMP DX,0FFH
+  JNZ SIGO
+  INC AH;era vocal incremento AH
+  SIGO:
+  INC BX;avanzo en bx
+  JMP LAZOVOCALES
+  FINVOCALES:POP BX
+  RET
+
+  CONTAR_CAR:MOV BX,SP
+  ADD BX,4
+  MOV CH,[BX]
+  SUB BX,2
+  MOV BX,[BX]
+  LAZOCONTAR_CAR: CMP BYTE PTR [BX],0
+  JZ FINCONTAR_CAR
+  CMP CH, BYTE PTR [BX]
+  JNZ SIG
+  INC CL
+  SIG:INC BX
+  JMP LAZOCONTAR_CAR
+  FINCONTAR_CAR:RET
+
+  REEMPLAZAR_CAR:MOV BX,SP
+  ADD BX,6
+  MOV AH,[BX];pongo en AH el reemplazado
+  SUB BX,2
+  MOV AL,[BX];en AL el reemplazante
+  SUB BX,2
+  MOV BX,[BX];puntero a cadena
+  LAZOREEMPLAZAR_CAR:
+  CMP BYTE PTR [BX],0
+  JZ FINREEMPLAZAR_CAR
+  CMP [BX],AH
+  JNZ SIGOR
+  MOV [BX],AL
+  SIGOR:INC BX
+  JMP LAZOREEMPLAZAR_CAR
+    
+  FINREEMPLAZAR_CAR:RET
+  
+ORG 2000H
+
+  MOV BX, offset CADENA
+  MOV DL,0
+  ;CALL LONGITUD
+  MOV DH,0
+  MOV BX, offset CADENA2
+  ;CALL CONTAR_MIN
+  MOV AH,0
+  MOV BX,OFFSET CADENA3
+  ;CALL VOCALES
+  MOV BL,'b'
+  MOV BH,0
+  PUSH BX
+  MOV BX,OFFSET CADENA4
+  PUSH BX
+  MOV CL, 0
+  ;CALL CONTAR_CAR
+  POP BX
+  POP BX
+  
+  MOV BX,'a'
+  PUSH BX
+  MOV BX,'o'
+  PUSH BX
+  MOV BX,OFFSET CADENA5
+  PUSH BX
+  CALL REEMPLAZAR_CAR
+
+HLT
+END

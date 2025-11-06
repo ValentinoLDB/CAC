@@ -1,0 +1,109 @@
+ORG 1000H
+  string db " Elefantes se balanceaban..."
+  finstring db ?
+  string2 db "Introduzca un numero entre 0 y 9"
+  finstring2 db ?
+  x db ?
+  y db ?
+  enter db 10
+
+ORG 3000H
+  ELEFANTES:;recibo en cx la direccion de x(0,9)
+    ;recibo en dx la direccion de y(0,9)
+    PUSH CX;guardo las variables para reutilizacion
+    PUSH BX
+    PUSH AX
+    PUSH DX
+    MOV AL, 1
+    bucleX: MOV BX,CX 
+    CMP BYTE PTR [BX],'9' 
+    JZ ultX ;compruebo si x es 9, si lo es salto a ultimax
+      bucleY: MOV BX,DX 
+      CMP BYTE PTR[BX],'9' 
+      JZ ultY;compruebo si y es 9, si lo es salto a ultimay
+      MOV BX,CX
+      MOV AL, 1
+      INT 7 ;imprimo x
+      MOV BX,DX 
+      INT 7;imprimo y
+      INC BYTE PTR[BX];incremento y
+      MOV BX,offset string;imprimo elefantes blabla
+      MOV AL,offset finstring - offset string
+      INT 7
+      MOV BX, OFFSET enter
+      MOV AL,1
+      INT 7;elefantes bla bla
+      ;enter
+      JMP bucleY;salto a bucley
+      ultY:MOV BX,CX
+      MOV AL, 1
+      INT 7 
+      MOV BX,DX 
+      INT 7 
+      MOV BYTE PTR [BX],'0';ult y: imprimo x, imprimo y, y=0
+      MOV BX,offset string;imprimo elefantes blabla
+      MOV AL,offset finstring - offset string
+      INT 7
+      MOV BX, OFFSET enter
+      MOV AL,1
+      INT 7;elefantes bla bla
+      ;enter
+    MOV BX,CX 
+    INC BYTE PTR [BX];incremento x
+    JMP bucleX;salto buclex
+    ultX:MOV BX,DX 
+    CMP BYTE PTR[BX],'9' 
+    JZ ultYY;ultx compruebo si y es 9, si lo es salto a ultimay
+    MOV BX,CX
+    MOV AL, 1
+    INT 7;imprimo x
+    MOV BX,DX 
+    INT 7;imprimo y
+    INC BYTE PTR[BX];incremento y
+    MOV BX,offset string;imprimo elefantes blabla
+    MOV AL,offset finstring - offset string
+    INT 7
+    MOV BX, OFFSET enter
+    MOV AL,1
+    INT 7;elefantes bla bla
+    ;enter
+    JMP ultX;salto a bucley
+    ultYY:MOV BX,CX
+    MOV AL, 1
+    INT 7 
+    MOV BX,DX 
+    INT 7;ult y: imprimo x, imprimo y
+    MOV BX,offset string;imprimo elefantes blabla
+    MOV AL,offset finstring - offset string
+    INT 7
+    ;elefantes bla bla
+    
+    POP DX
+    POP AX
+    POP BX
+    POP CX;recupero cx
+    RET ;fin
+
+ORG 2000H
+  MOV BX, offset string2
+  MOV AL, offset finstring2 - offset string2
+  int 7
+  MOV BX, offset x
+  int 6
+  MOV CX, BX
+  MOV BX, offset string2
+  MOV AL, offset finstring2 - offset string2
+  int 7
+  MOV BX, offset y
+  int 6
+  MOV DX, BX
+  MOV BX, OFFSET enter
+  MOV AL,1
+  INT 7
+  
+  call ELEFANTES
+  
+  
+  
+  INT 0
+END

@@ -1,0 +1,67 @@
+CONT EQU 10H
+COMP EQU 11H
+EOI EQU 20H
+IMR EQU 21H
+INT1 EQU 25H
+PB EQU 31H
+CB EQU 33H
+IDTIMER EQU 19
+
+ORG 1000H
+  num db 00000001b
+
+ORG 3000H
+
+  ROTARIZQ:PUSH AX
+  MOV AH,[BX]
+  ADD [BX],AH
+  ADC BYTE PTR [BX],0
+  
+  ;reincio el contador
+  MOV AL,0
+  OUT CONT,AL
+
+  MOV AL,20H
+  OUT EOI,AL 
+  POP AX
+  IRET
+
+
+ORG 2000H
+
+  ;configuro las luces
+  MOV AL,00000000b
+  OUT CB,AL;CB=00000000
+  
+  ;PONGO EN EL VECT DE INST LA DIRECCION DEL TIMER 
+  MOV BX,76;19*4
+  MOV AX, ROTARIZQ
+  MOV [BX],AX
+
+  MOV BX,OFFSET num
+
+  CLI
+    ;habilito interrupciones del timer
+    MOV AL,11111101b 
+    OUT IMR,AL
+
+    ;mando la id del timer
+    MOV AL,IDTIMER
+    OUT INT1,AL
+
+    ;configuro el timer
+    MOV AL,1
+    OUT COMP,AL
+
+    MOV AL,0
+    OUT CONT,AL
+    
+  STI
+
+  loop:
+  MOV AL,num
+  OUT PB,AL
+  JMP loop
+
+INT 0
+END

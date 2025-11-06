@@ -1,0 +1,34 @@
+ORG 1000H
+  A db 5
+  B db 3
+  RES db ?
+
+ORG 3000H
+  MUL:
+  PUSH AX
+  PUSH BX ;Reutilizacion
+  PUSH CX
+  
+  MOV BX,AX; pongo en bx la direccion de A
+  MOV AH,[BX]; pongo en AH el valor de A
+  MOV BX,CX; pongo en bx la direccion de B
+  MOV AL,[BX]; pongo el AL el valor de B
+  ADD DH,AH; sumo A, B veces
+  DEC AL
+  JNZ MUL
+  
+  POP CX
+  POP BX; Reutlilizacion
+  POP AX
+  RET
+  
+ORG 2000H
+
+  MOV AX, OFFSET A
+  MOV CX,OFFSET B
+  MOV DH,0
+  CALL MUL
+  MOV RES,DH
+
+HLT
+END

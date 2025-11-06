@@ -1,0 +1,89 @@
+ORG 1000H
+  VOC DB "AaEeIiOoUu"
+  FINVOC DB '1'
+  cantvocales db '?'
+  string DB '?'
+  
+ORG 3000H
+  LONGITUD:
+  PUSH BX ;  Reutilizacion
+  LAZOLONGITUD:
+  CMP BYTE PTR [BX],'.'
+  JZ FINLONGITUD;  si es . llegue al final
+  INC DL;  incremento el contador
+  INC BX;  me desplazo en la cadena
+  JMP LAZOLONGITUD
+  FINLONGITUD:
+  POP BX;  reutilizacion
+  RET
+
+  ES_VOCAL:PUSH BX;recibo en AL el parametro
+  PUSH CX
+  MOV BX,OFFSET VOC
+  MOV CL,OFFSET FINVOC - OFFSET VOC
+  LAZO:CMP [BX],AL
+  JZ finsies
+  DEC CL
+  INC BX
+  cmp CL,0
+  JNZ LAZO
+  JMP finnoes
+  finsies:
+  mov DX,0FFH
+  JMP FINES_VOCAL
+  finnoes:
+  mov DX,00H
+  FINES_VOCAL:
+  POP CX
+  POP BX
+  RET
+
+  VOCALES:PUSH BX;resguardo
+  MOV AH,0
+  LAZOVOCALES:
+  CMP BYTE PTR [BX],'.'
+  JZ FINVOCALES;es 0 llegue al final de la cadena
+  MOV AL,[BX];le asigno el caracter a AL
+  CALL ES_VOCAL
+  CMP DX,0FFH
+  JNZ SIGO
+  INC AH;era vocal incremento AH
+  SIGO:
+  INC BX;avanzo en bx
+  JMP LAZOVOCALES
+  FINVOCALES:POP BX
+  RET
+
+leer_str_n:PUSH BX;recibo en bx la direccion donde guardo
+  PUSH AX;recibo en al el caracter de fin
+  bucle:;bucle
+    INT 6;leo caracter
+    CMP [BX],AL;veo si es el de fin
+    JZ fin
+    INC BX;aumento la direccion del string
+    JMP bucle;salto a bucle
+  fin:POP AX
+  POP BX
+  RET
+  ;fin
+
+ORG 2000H
+  MOV BX,OFFSET string
+  MOV AL,'.';caracter de corte
+  CALL leer_str_n
+  CALL VOCALES;en AH recupero la cantidad de vocales
+  PUSH BX
+  MOV BX,OFFSET cantvocales
+  ADD AH,30H
+  MOV [BX],AH;asigno en la direccion la cantidad de vocales
+  POP BX
+  MOV DL,0
+  CALL LONGITUD;recupero en DL la longitud del string
+  MOV AL,DL
+  INT 7
+  MOV BX,offset cantvocales
+  MOV AL,1
+  INT 7
+  
+  INT 0
+END

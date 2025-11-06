@@ -1,0 +1,34 @@
+PA EQU 30H
+PB EQU 31H
+CA EQU 32H
+CB EQU 33H
+
+
+ORG 2000H
+  MOV AL,11111101b;strobe de salida, busy de entrada
+  OUT CA,AL
+
+  MOV AL,0;todos de salida
+  OUT CB,AL
+
+  POLL: 
+    IN AL,PA
+    AND AL,1
+    JNZ POLL
+
+    ;impresora libre
+    MOV AL,'A'
+    OUT PB,AL
+
+    ;mando strobe en 1
+    IN AL,PA
+    OR AL,2;0000 0010
+    OUT PA,AL
+
+   ;mando strobe en 0
+    IN AL,PA
+    AND AL,11111101b;1111 1101
+    OUT PA,AL
+
+INT 0
+END

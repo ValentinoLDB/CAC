@@ -1,0 +1,68 @@
+EOI EQU 20H
+IMR EQU 21H
+IRR EQU 22H
+ISR EQU 23H
+INT0 EQU 24H
+INT1 EQU 25H
+INT2 EQU 26H
+CONT EQU 10H
+COMP EQU 11H
+HSDATO EQU 40H
+HSESTADO EQU 41H
+
+;ID x=/ 0,3,6,7
+
+ORG 1000H
+str db "hola"
+finstr db ?
+
+org 2000h
+  ;pongo en el vector de instruccion las direcciones de las subrutinas de interrupcion
+  ;MOV BX,x*4
+  ;MOV AX,blabla
+  ;MOV [BX],AX
+
+  ;MOV BX,x*4
+  ;MOV AX,blabla
+  ;MOV [BX],AX
+
+  cli
+    ;habilito en el imr las interrupciones correspondientes
+      ;MOV AL,1111 1000(HS,TIMER,F10)
+      ;OUT IMR AL
+    ;mando las ID'S
+      ;MOV AL,x
+      ;OUT INT0,AL
+      ;MOV AL,x
+      ;OUT INT1,AL
+      ;MOV AL,x
+      ;OUT INT3,AL
+    ;el f10 no hace falta configurarlo
+    ;configuracion del timer
+      ;MOV AL,el valor que quiera
+      ;OUT COMP,AL
+      ;MOV AL,0
+      ;OUT CONT,AL
+    ;configuracion del HS
+      ;IN AL,HSESTADO
+      ;OR AL,1000 0000
+      ;OUT HSESTADO,AL
+  sti
+  
+INT 0
+
+
+org 3000h
+  blabla:
+
+    ;PARA EL TIMER IMPORTANTE IR REINICIANDO
+    ;PARA EL HS,IMPORTANTE DESHABILITAR EL HS CUANDO TERMINO DE IMPRIMIR
+    
+
+    MOV AL,20H
+    OUT EOI,AL
+  iret
+  bleble:
+  iret
+
+end
